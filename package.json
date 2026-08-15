@@ -1,0 +1,16 @@
+{
+  "name": "tuzhi-ai-review-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "图纸AI审核助手：上传 PDF 图纸 → 运行 AI 审核 → 查看页码与证据 → 下载审核报告",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^5.2.1",
+    "multer": "^2.2.0",
+    "mupdf": "^1.28.0"
+  }
+}

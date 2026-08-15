@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图纸AI审核助手 · UI 设计稿</title>
+  <style>
+    /* ========== 设计稿画布 ========== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      background: #E6E9F0;
+      color: #2d3436;
+      padding: 40px 24px 80px;
+    }
+    .doc-head { max-width: 1240px; margin: 0 auto 36px; }
+    .doc-head h1 { font-size: 28px; }
+    .doc-head p { color: #7a828c; margin-top: 8px; font-size: 14px; }
+
+    .section-title {
+      max-width: 1240px; margin: 40px auto 18px;
+      font-size: 16px; font-weight: 600; color: #555;
+      border-bottom: 1px solid #cfd4dd; padding-bottom: 8px;
+    }
+    .canvas {
+      max-width: 1240px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; gap: 40px;
+    }
+    .artboard { display: flex; flex-direction: column; gap: 10px; }
+    .frame-label { font-size: 13px; color: #555; font-weight: 600; }
+    .frame-note { font-size: 12px; color: #9aa1ac; }
+
+    /* 浏览器外壳（模拟 Figma frame） */
+    .browser {
+      width: 360px; min-height: 420px;
+      background: #fff; border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(45,52,54,.12);
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .browser-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 10px 12px; background: #f0f2f5; border-bottom: 1px solid #e0e4ea;
+    }
+    .browser-bar i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .browser-bar i:nth-child(1){ background:#ff5f57; }
+    .browser-bar i:nth-child(2){ background:#febc2e; }
+    .browser-bar i:nth-child(3){ background:#28c840; }
+    .browser-bar .url {
+      flex: 1; margin-left: 6px; font-size: 11px; color: #9aa1ac;
+      background: #fff; border: 1px solid #e0e4ea; border-radius: 6px;
+      padding: 3px 8px;
+    }
+    .screen { flex: 1; display: flex; flex-direction: column; }
+
+    /* ========== 设计 tokens ========== */
+    .tokens { max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 28px; }
+    .token-card {
+      background: #fff; border-radius: 10px; padding: 16px; min-width: 240px;
+      box-shadow: 0 2px 10px rgba(45,52,54,.06);
+    }
+    .token-card h3 { font-size: 13px; color: #555; margin-bottom: 12px; }
+    .swatch { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; color: #555; }
+    .swatch .color { width: 26px; height: 26px; border-radius: 6px; border: 1px solid rgba(0,0,0,.08); }
+    .swatch .code { color: #9aa1ac; font-size: 11px; }
+
+    /* ========== 应用界面元素 ========== */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: #fff; border-bottom: 1px solid #e8eaef;
+    }
+    .brand { font-size: 15px; font-weight: 600; }
+    .icon-btn {
+      border: 1px solid #d5d9e0; background: #fff; color: #555;
+      padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: default;
+    }
+    .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; text-align: center; }
+    .stack { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px; text-align: center; }
+    h2 { font-size: 19px; font-weight: 600; }
+    .sub { color: #7a828c; font-size: 12px; }
+    .file-chosen { font-size: 12px; word-break: break-all; }
+    .page-count { color: #2f6fed; font-size: 13px; }
+    .row { display: flex; gap: 10px; justify-content: center; }
+    .row.right { justify-content: flex-end; }
+    .btn-primary {
+      padding: 9px 22px; font-size: 13px; color: #fff; background: #2f6fed;
+      border: none; border-radius: 8px; cursor: default;
+    }
+    .btn-primary.big { padding: 12px 30px; font-size: 15px; }
+    .btn-primary.disabled { background: #a8c0f0; }
+    .btn-secondary {
+      padding: 9px 22px; font-size: 13px; color: #2f6fed; background: #fff;
+      border: 1px solid #2f6fed; border-radius: 8px; cursor: default;
+    }
+    .link { border: none; background: none; color: #7a828c; font-size: 12px; cursor: default; }
+    .status { color: #2f6fed; font-size: 13px; }
+    .error-text { color: #e5484d; font-weight: 600; font-size: 13px; }
+    .spinner {
+      display: inline-block; width: 15px; height: 15px;
+      border: 2px solid #c5d2f5; border-top-color: #2f6fed; border-radius: 50%;
+      animation: spin 0.8s linear infinite; vertical-align: -3px; margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .preview-box {
+      width: 200px; height: 130px; background: #f0f2f5; border: 1px solid #e0e4ea;
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      color: #b6bcc6; font-size: 12px;
+    }
+
+    .problems { width: 100%; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+    .problem-card {
+      background: #fff; border: 1px solid #e0e4ea; border-left: 4px solid #2f6fed;
+      border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .problem-head { display: flex; align-items: center; justify-content: space-between; }
+    .page-badge { background: #2f6fed; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+    .verify-status { color: #7a828c; font-size: 11px; }
+    .problem-issue { font-size: 12px; font-weight: 600; }
+    .problem-evidence { color: #555; font-size: 11px; line-height: 1.5; }
+    .problem-suggestion { color: #2f6fed; font-size: 11px; }
+
+    .no-issues {
+      background: #fff; border: 1px solid #e0e4ea; border-left: 4px solid #2ecc71;
+      border-radius: 8px; padding: 12px; text-align: center; color: #2ecc71; font-weight: 600; font-size: 13px;
+    }
+
+    /* 设置弹窗 */
+    .modal-wrap { flex: 1; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-box {
+      background: #fff; border-radius: 12px; padding: 18px 20px; width: 100%;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal-box h2 { font-size: 16px; }
+    .note { color: #7a828c; font-size: 11px; }
+    .radio {
+      display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+      border: 1px solid #e0e4ea; border-radius: 8px; font-size: 12px;
+    }
+    .radio.checked { border-color: #2f6fed; }
+    .key-label { font-size: 11px; color: #555; text-align: left; }
+    .key-status { color: #2f6fed; font-size: 11px; }
+    .text-input {
+      padding: 7px 10px; font-size: 12px; border: 1px solid #d5d9e0; border-radius: 6px;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <div class="doc-head">
+    <h1>图纸 AI 审核助手 · UI 设计稿</h1>
+    <p>Figma 风格设计稿（静态 HTML，可直接在浏览器打开）。共 8 个界面状态 + 设计规范。</p>
+  </div>
+
+  <!-- ============ 设计规范 ============ -->
+  <div class="section-title">设计规范（Design Tokens）</div>
+  <div class="tokens">
+    <div class="token-card">
+      <h3>配色</h3>
+      <div class="swatch"><span class="color" style="background:#2f6fed"></span>主色 Primary #2F6FED</div>
+      <div class="swatch"><span class="color" style="background:#245ac9"></span>主色·悬停 #245AC9</div>
+      <div class="swatch"><span class="color" style="background:#2ecc71"></span>成功 #2ECC71</div>
+      <div class="swatch"><span class="color" style="background:#e5484d"></span>危险 #E5484D</div>
+      <div class="swatch"><span class="color" style="background:#f5f6fa"></span>背景 #F5F6FA</div>
+      <div class="swatch"><span class="color" style="background:#2d3436"></span>正文 #2D3436</div>
+      <div class="swatch"><span class="color" style="background:#7a828c"></span>次要文字 #7A828C</div>
+    </div>
+    <div class="token-card">
+      <h3>字体</h3>
+      <div style="font-size:22px;font-weight:600;margin-bottom:4px">品牌标题 22px / 600</div>
+      <div style="font-size:19px;font-weight:600;margin-bottom:4px">页面标题 h2 19px / 600</div>
+      <div style="font-size:13px;margin-bottom:4px">正文 13px / 400</div>
+      <div style="font-size:11px;color:#7a828c">辅助文字 11px / 400</div>
+      <div style="margin-top:10px;color:#555;font-size:12px">字体族：微软雅黑 / PingFang SC</div>
+    </div>
+    <div class="token-card">
+      <h3>间距 / 圆角</h3>
+      <div style="font-size:12px;line-height:1.9">
+        间距：8 · 10 · 12 · 14 · 16 · 18 · 28 · 48 px<br>
+        圆角：按钮 8px · 卡片 8px · 弹窗 12px · 徽章 999px<br>
+        阴影：卡片 0 4px 12px rgba(0,0,0,.08)<br>
+        弹窗遮罩：rgba(0,0,0,.35)
+      </div>
+    </div>
+    <div class="token-card">
+      <h3>组件清单</h3>
+      <div style="font-size:12px;line-height:1.9;color:#555">
+        按钮：primary / secondary / link / disabled<br>
+        徽章：页码 badge（第 N 页）<br>
+        卡片：问题卡片（左蓝边）· 未发现问题（左绿边）<br>
+        状态：spinner 加载 · 错误文字（红）<br>
+        弹窗：设置 modal · radio 选项 · 密码输入
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 界面画板 ============ -->
+  <div class="section-title">界面画板（7 个状态）</div>
+  <div class="canvas">
+
+    <!-- 1 首页 -->
+    <div class="artboard">
+      <div class="frame-label">01 · 首页（入口）</div>
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span class="url">http://127.0.0.1:3000</span></div>
+        <div class="screen">
+          <div class="topbar"><span class="brand">图纸AI审核助手</span><button class="icon-btn">⚙ 设置</button></div>
+          <div class="center">
+            <button class="btn-primary big">AI 图纸审核</button>
+            <p class="sub">上传 PDF 图纸 → AI 逐页审核 → 按页查看结果与证据</p>
+          </div>
+        </div>
+      </div>
+      <div class="frame-note">首页只保留一个「AI 图纸审核」入口</div>
+    </div>
+
+    <!-- 2 上传 -->
+    <div class="artboard">
+      <div class="frame-label">02 · 上传 PDF</div>
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span class="url">http://127.0.0.1:3000</span></div>
+        <div class="screen">
+          <div class="topbar"><span class="brand">图纸AI审核助手</span><button class="icon-btn">⚙ 设置</button></div>
+          <div class="stack">
+            <h2>上传 PDF 图纸</h2>
+            <p class="file-chosen">已选择：课堂样件_A_结构尺寸图_已脱敏.pdf</p>
+            <div class="row">
+              <button class="btn-primary">选择 PDF 文件</button>
+              <button class="btn-primary disabled">开始上传</button>
+            </div>
+            <button class="link">← 返回首页</button>
+          </div>
+        </div>
+      </div>
+      <div class="frame-note">非 PDF / 过大 / 损坏文件给出明确提示</div>
+    </div>
+
+    <!-- 3 预览 -->
+    <div class="artboard">
+      <div class="frame-label">03 · 上传成功（预览）</div>
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span class="url">http://127.0.0.1:3000</span></div>
+        <div class="screen">
+          <div class="topbar"><span class="brand">图纸AI审核助手</span><button class="icon-btn">⚙ 设置</button></div>
+          <div class="stack">
+            <h2>上传成功</h2>
+            <p class="file-chosen">文件名：课堂样件_A_结构尺寸图_已脱敏.pdf</p>
+            <p class="page-count">页数：1 页</p>
+            <div class="preview-box">第一页预览图</div>
+            <div class="row">
+              <button class="btn-primary">开始审核</button>
+              <button class="btn-secondary">重新上传</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="frame-note">展示文件名 + 页数 + 第一页预览</div>
+    </div>
+
+    <!-- 4 审核运行中 -->
+    <div class="artboard">
+      <div class="frame-label">04 · 审核运行中</div>
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span class="url">http://127.0.0.1:3000</span></div>
+        <div class="screen">
+          <div class="topbar"><span class="brand">图纸AI审核助手</span><button class="icon-btn">⚙ 设置</button></div>
+          <div class="center">
+            <h2>《图纸 AI 审核报告》</h2>
+            <p class="status"><span class="spinner"></span>正在审核，请稍候…</p>
+          </div>
+        </div>
+      </div>
+      <div class="frame-note">K3 高推理约 1.5–2 分钟/页</div>
+    </div>
+
+    <!-- 5 审核结果 -->
+    <div class="artboard">
+      <div class="frame-label">05 · 审核完成（结果）</div>
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span class="url">http://127.0.0.1:3000</span></div>
+        <div class="screen" style="height:auto">
+          <div class="topbar"><span class="brand">图纸AI审核助手</span><button class="icon-btn">⚙ 设置</button></div>
+          <div class="stack" style="align-items:stretch;text-align:left">
+            <h2 style="text-align:center">《图纸 AI 审核报告》</h2>
+            <p class="file-chosen" style="text-align:center">文件名：课堂样件_A_结构尺寸图_已脱敏.pdf（共 1 页）</p>
+            <p class="page-count" style="text-align:center">审核结论：<b>待工程确认</b></p>
+            <div class="problems">
+              <div class="problem-card">
+                <div class="problem-head"><span class="page-badge">第 1 页</span><span class="verify-status">文字复核：未执行（无文字）</span></div>
+                <p class="problem-issue">标题栏信息不完整，缺少图号、日期等关键追溯信息</p>
+                <p class="problem-evidence">证据：标题栏可见 "Replaces/Drawing No./Date" 字样，但对应栏位空白</p>
+                <p class="problem-suggestion">建议：补齐图号、日期、材料、单位等标题栏信息</p>
+              </div>
+              <div class="problem-card">
+                <div class="problem-head"><span class="page-badge">第 1 页</span><span class="verify-status">文字复核：未执行（无文字）</span></div>
+                <p class="problem-issue">视图/剖视/基准命名存在混用风险，字母 A 同时用于多个对象</p>
+                <p class="problem-evidence">证据：辅助视图 A、剖视 A-A、基准三角符号 A 并存</p>
+                <p class="problem-suggestion">建议：统一命名规则，避免基准字母与视图代号重复</p>
+              </div>
+            </div>
+            <p class="file-chosen" style="text-align:center;color:#7a828c;font-size:12px">共识别 2 条问题，结论：待工程确认</p>
+            <button class="btn-primary" style="align-self:center">下载审核报告</button>
+            <div class="row"><button class="btn-secondary">返回预览</button><button class="link">返回首页</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="frame-note">每条问题：页码徽章 + 证据 + 建议 + 复核状态</div>
+    </div>
+
+    <!-- 6 审核失败 -->
+    <div class="artboard">
+      <div class="frame-label">06 · 审核失败</div>
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span class="url">http://127.0.0.1:3000</span></div>
+        <div class="screen">
+          <div class="topbar"><span class="brand">图纸AI审核助手</span><button class="icon-btn">⚙ 设置</button></div>
+          <div class="center">
+            <h2>《图纸 AI 审核报告》</h2>
+            <p class="error-text">审核失败：K3 认证失败：API 密钥无效或已过期</p>
+            <button class="link">返回首页</button>
+          </div>
+        </div>
+      </div>
+      <div class="frame-note">先清除旧结果，再明确显示失败原因</div>
+    </div>
+
+    <!-- 7 设置 -->
+    <div class="artboard">
+      <div class="frame-label">07 · 设置（模型组合 + 密钥）</div>
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span class="url">http://127.0.0.1:3000</span></div>
+        <div class="screen" style="position:relative">
+          <div class="topbar"><span class="brand">图纸AI审核助手</span><button class="icon-btn">⚙ 设置</button></div>
+          <div class="modal-wrap">
+            <div class="modal-box">
+              <h2>设置</h2>
+              <p class="note">模型组合（两组合共用 DeepSeek 密钥，仅保存在本机）</p>
+              <label class="radio checked"><input type="radio" checked> Gemini + DeepSeek</label>
+              <label class="radio"><input type="radio"> K3 + DeepSeek</label>
+              <span class="key-label">Gemini API 密钥 <span class="key-status">（未配置）</span></span>
+              <input class="text-input" placeholder="输入 Gemini 密钥" value="••••••••••••">
+              <span class="key-label">DeepSeek 密钥 <span class="key-status">（未配置）</span></span>
+              <input class="text-input" placeholder="输入 DeepSeek 密钥">
+              <div class="modal-actions"><button class="btn-primary">保存</button><button class="btn-secondary">关闭</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="frame-note">密钥仅存本机 config/local.json，不写入代码或数据库</div>
+    </div>
+
+    <!-- 8 未发现问题 -->
+    <div class="artboard">
+      <div class="frame-label">08 · 审核完成（未发现问题）</div>
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span class="url">http://127.0.0.1:3000</span></div>
+        <div class="screen">
+          <div class="topbar"><span class="brand">图纸AI审核助手</span><button class="icon-btn">⚙ 设置</button></div>
+          <div class="stack">
+            <h2>《图纸 AI 审核报告》</h2>
+            <p class="file-chosen">文件名：课堂样件_C_工程流程表_已脱敏.pdf（共 1 页）</p>
+            <p class="page-count">审核结论：<b>待工程确认</b></p>
+            <div class="no-issues">未发现问题（图纸内容审核通过）</div>
+            <p class="file-chosen" style="color:#7a828c;font-size:12px">未识别到问题，结论：待工程确认</p>
+            <button class="btn-primary" style="align-self:center">下载审核报告</button>
+            <div class="row"><button class="link">返回首页</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="frame-note">模型明确「无问题」时是有效空结果，不是失败</div>
+    </div>
+
+  </div>
+</body>
+</html>
